@@ -92,7 +92,7 @@ jobs:
           cat > notes.md <<'EOF'
           Download `VirusTotal-Tray.exe`, put it where it can stay, and run it. It is portable: there is nothing to install. You need 64-bit Windows 10 or 11 and your own free VirusTotal API key.
 
-          The exe is not code-signed, so SmartScreen may warn at the first start. Choose **More info**, then **Run anyway**.
+          The exe is not code-signed, so SmartScreen may warn at the first start. Choose **More info**, then **Run anyway**. If there is no such button, see [If Windows blocks it](https://github.com/fredagsguf/Virustotal-Tray#if-windows-blocks-it).
 
           To update, quit the app from its tray icon and replace the exe. Your key, settings and history stay.
           EOF

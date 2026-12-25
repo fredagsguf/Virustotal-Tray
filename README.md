@@ -26,7 +26,26 @@ The app does not include an API key. You create a free VirusTotal account, copy 
 
 Get `VirusTotal-Tray.exe` from the [latest release](https://github.com/fredagsguf/Virustotal-Tray/releases/latest). It is portable: put it in a folder where it can stay and run it. To update, quit the app and replace the file.
 
-The exe is not code-signed, so SmartScreen may warn at the first start. Choose **More info**, then **Run anyway**.
+### If Windows blocks it
+
+The exe is not code-signed yet, so Windows does not know who made it. What to do depends on the message.
+
+**"Windows protected your PC"** (SmartScreen): choose **More info**, then **Run anyway**. If that button is missing, right-click the exe, open **Properties**, tick **Unblock** and choose **OK**.
+
+**Smart App Control blocked it, and there is no "Run anyway"** (Windows 11): Windows [cannot allow a single app](https://support.microsoft.com/en-us/windows/smart-app-control-frequently-asked-questions-285ea03d-fa88-4d56-882e-6698afdb7003) past Smart App Control. The app only runs while it is off:
+
+1. Open **Windows Security** > **App & browser control** > **Smart App Control settings**.
+2. Choose **Off**, then start the exe again.
+
+This lowers the protection of the whole PC, not only for this app. If you would rather keep it on, do not use the app until there is a signed version. With recent Windows updates you can turn Smart App Control on again in the same place, but it then blocks this app again. Some PCs must be reset first, for example if optional diagnostic data is off. Read Microsoft's page above before you change it.
+
+**Microsoft Defender reports a virus or threat**: do not run the file, and do not add an exclusion for it. Delete it, download it again from the release page, and [open an issue](https://github.com/fredagsguf/Virustotal-Tray/issues) with the name of the threat if it happens again.
+
+To check that your download is the published file, compare this with the `.sha256` file on the release page:
+
+```powershell
+Get-FileHash .\VirusTotal-Tray.exe
+```
 
 ## Run
 
