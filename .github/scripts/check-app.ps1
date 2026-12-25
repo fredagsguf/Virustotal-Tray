@@ -101,10 +101,10 @@ $samples = @(
 )
 $env:VT_TRAY_API = 'http://127.0.0.1:8099/api/v3'
 $mock = Start-Process python -ArgumentList 'tools/mock_vt.py', '8099' -PassThru -WindowStyle Hidden
-function History { if (Test-Path "$data\history.json") { Get-Content "$data\history.json" -Raw } else { '' } }
+function Read-Scans { if (Test-Path "$data\history.json") { Get-Content "$data\history.json" -Raw } else { '' } }
 try {
     $app = Start-Process $Dev -ArgumentList ($samples | ForEach-Object { "`"$_`"" }) -PassThru
-    Wait-For 'the files are scanned' { (History) -match 'invoice_final' -and (History) -match 'wacatac' } 40
+    Wait-For 'the files are scanned' { (Read-Scans) -match 'invoice_final' -and (Read-Scans) -match 'wacatac' } 40
     if ((Get-Content "$settings\settings.json" -Raw) -match '0123456789abcdef') { throw 'The API key is still plain text' }
     Save-Screen '2-flagged'
     Click 200 250 -Right
@@ -118,7 +118,7 @@ try {
     $downloads = (New-Object -ComObject Shell.Application).Namespace('shell:Downloads').Self.Path
     New-Item -ItemType Directory -Force $downloads | Out-Null
     New-Sample "$downloads\from-the-browser.exe" '012345' | Out-Null
-    Wait-For 'a new download is scanned' { (History) -match 'from-the-browser' } 30
+    Wait-For 'a new download is scanned' { (Read-Scans) -match 'from-the-browser' } 30
     Save-Screen '5-download'
 
     Stop-App $app
