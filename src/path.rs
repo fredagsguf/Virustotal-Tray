@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn the_owl_has_all_its_layers() {
-        let svg = include_str!("../assets/owl.svg");
+        let svg = include_str!("../assets/owl-small.svg");
         assert_eq!(layers(svg).count(), svg.matches("<path").count());
         assert!(layers(svg).all(|(_, d)| parse(d).len() > 2));
     }

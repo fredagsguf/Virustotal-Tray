@@ -303,7 +303,7 @@ impl Draw {
                 }
                 Item::Logo(rect) => {
                     if self.logo.is_empty() {
-                        let layers = path::layers(include_str!("../../assets/owl.svg"));
+                        let layers = path::layers(include_str!("../../assets/owl-small.svg"));
                         self.logo = layers.map(|(color, data)| Ok((Color(color), self.geometry(data)?))).collect::<Result<_>>()?;
                     }
                     let k = rect.w / 24.0;

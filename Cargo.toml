@@ -1,6 +1,6 @@
 [package]
 name = "virustotal-tray"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 rust-version = "1.88"
 description = "Scan files, URLs and IP addresses with VirusTotal from the Windows notification area"
