@@ -1,0 +1,99 @@
+name: Build
+
+# Every push to main builds the exe; get it under Actions > the run > Artifacts.
+# A tag that matches the version in Cargo.toml, such as v2.0.0, also publishes it as a release.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TARGET: x86_64-pc-windows-msvc
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Check that the tag matches Cargo.toml
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "Tag $GITHUB_REF_NAME, but Cargo.toml says $version" >&2; exit 1; }
+
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+
+      - name: Build
+        # The static C runtime means nothing has to be installed first.
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: cargo build --locked --release --target ${{ env.TARGET }}
+
+      - name: Build for the check
+        run: cargo build --locked --features dev
+
+      - name: Run the app and take screenshots
+        shell: pwsh
+        timeout-minutes: 5
+        run: >
+          .github/scripts/check-app.ps1
+          -Release target/${{ env.TARGET }}/release/virustotal-tray.exe
+          -Dev target/debug/virustotal-tray.exe
+          -Out screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          cp "target/$TARGET/release/virustotal-tray.exe" dist/VirusTotal-Tray.exe
+          cd dist && sha256sum VirusTotal-Tray.exe | tee VirusTotal-Tray.exe.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VirusTotal-Tray
+          path: dist
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VirusTotal-Tray
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notes.md <<'EOF'
+          Download `VirusTotal-Tray.exe`, put it where it can stay, and run it. It is portable: there is nothing to install. You need 64-bit Windows 10 or 11 and your own free VirusTotal API key.
+
+          The exe is not code-signed, so SmartScreen may warn at the first start. Choose **More info**, then **Run anyway**.
+
+          To update, quit the app from its tray icon and replace the exe. Your key, settings and history stay.
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VirusTotal Tray $GITHUB_REF_NAME" --notes-file notes.md
